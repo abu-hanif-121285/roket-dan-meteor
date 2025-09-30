@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roket dan Meteor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #0a0a32;
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Stars background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: #ffffcc;
+            border-radius: 50%;
+        }
+        
+        /* Game container */
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            padding: 20px;
+        }
+        
+        /* Menu screen */
+        .menu-screen {
+            text-align: center;
+            max-width: 800px;
+            background-color: rgba(10, 10, 50, 0.8);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .game-title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            background: linear-gradient(45deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .game-subtitle {
+            font-size: 18px;
+            margin-bottom: 40px;
+            color: #cccccc;
+        }
+        
+        .player-selection {
+            margin-bottom: 30px;
+        }
+        
+        .player-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .player-btn {
+            width: 150px;
+            height: 60px;
+            font-size: 20px;
+            font-weight: bold;
+            border: 2px solid white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #444;
+            color: white;
+        }
+        
+        .player-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+        
+        .player-btn.selected {
+            background-color: var(--player-color);
+            color: black;
+        }
+        
+        .start-btn {
+            width: 200px;
+            height: 60px;
+            font-size: 24px;
+            font-weight: bold;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .start-btn:hover {
+            background-color: #5CBF60;
+            transform: scale(1.05);
+        }
+        
+        .start-btn:disabled {
+            background-color: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .instructions {
+            margin-top: 40px;
+            text-align: left;
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 15px;
+            color: #ffff00;
+        }
+        
+        .instructions ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .instructions li:before {
+            content: "•";
+            color: #00ffff;
+            position: absolute;
+            left: 0;
+        }
+        
+        /* Game board */
+        .game-board {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background-color: rgba(10, 10, 50, 0.8);
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            display: none;
+        }
+        
+        .board-container {
+            position: relative;
+            width: 500px;
+            height: 550px;
+            margin: 0 auto;
+            overflow: hidden;
+            background-color: rgba(30, 30, 80, 0.7);
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .cell {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            background-color: rgba(20, 20, 60, 0.8);
+            border-radius: 5px;
+            z-index: 2;
+        }
+        
+        .cell-zero {
+            background-color: rgba(60, 60, 120, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        .cell-positive {
+            background-color: rgba(20, 60, 20, 0.8);
+        }
+        
+        .cell-negative {
+            background-color: rgba(60, 20, 20, 0.8);
+        }
+        
+        .cell-number {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            font-size: 12px;
+        }
+        
+        .rocket, .meteor {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            z-index: 3;
+        }
+        
+        .rocket {
+            color: #ff3333;
+        }
+        
+        .meteor {
+            color: #aaaaaa;
+        }
+        
+        .player {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            border: 2px solid white;
+            z-index: 10;
+            transition: all 1.5s ease-in-out;
+        }
+        
+        .player::before {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.3);
+            z-index: -1;
+        }
+        
+        /* SVG for lines */
+        .board-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        /* Card area */
+        .card-area {
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 150px;
+            height: 220px;
+            background-color: white;
+            border-radius: 10px;
+            border: 3px solid #333;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .card-label {
+            position: absolute;
+            top: -30px;
+            font-size: 16px;
+            color: white;
+        }
+        
+        .card-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .draw-card-btn {
+            position: absolute;
+            bottom: -60px;
+            width: 150px;
+            height: 50px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .draw-card-btn:hover {
+            background-color: #5CBF60;
+        }
+        
+        .draw-card-btn:disabled {
+            background-color: #666;
+            cursor: not-allowed;
+        }
+        
+        .current-player {
+            position: absolute;
+            bottom: -120px;
+            width: 150px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        /* Home button */
+        .home-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            z-index: 20;
+        }
+        
+        .home-btn:hover {
+            background-color: #ffa726;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 152, 0, 0.7);
+        }
+        
+        /* Game over screen */
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .game-over-content {
+            background-color: #0a0a32;
+            padding: 40px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+        }
+        
+        .winner-text {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+        
+        .restart-btn {
+            width: 200px;
+            height: 60px;
+            font-size: 24px;
+            font-weight: bold;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 20px;
+        }
+        
+        .restart-btn:hover {
+            background-color: #5CBF60;
+            transform: scale(1.05);
+        }
+        
+        .home-game-over-btn {
+            width: 200px;
+            height: 60px;
+            font-size: 24px;
+            font-weight: bold;
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .home-game-over-btn:hover {
+            background-color: #ffa726;
+            transform: scale(1.05);
+        }
+        
+        /* Animasi untuk pergerakan pion */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .player.moving {
+            animation: bounce 0.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Stars background -->
+    <div class="stars" id="stars"></div>
+    
+    <!-- Game container -->
+    <div class="game-container">
+        <!-- Menu screen -->
+        <div class="menu-screen" id="menuScreen">
+            <h1 class="game-title">ROKET DAN METEOR</h1>
+            <p class="game-subtitle">Permainan mirip ular tangga dengan tema luar angkasa</p>
+            
+            <div class="player-selection">
+                <h2>Pilih Jumlah Pemain</h2>
+                <div class="player-buttons">
+                    <button class="player-btn" data-players="1" style="--player-color: #ff3333;">1 Pemain</button>
+                    <button class="player-btn" data-players="2" style="--player-color: #33ff33;">2 Pemain</button>
+                    <button class="player-btn" data-players="3" style="--player-color: #ffff33;">3 Pemain</button>
+                    <button class="player-btn" data-players="4" style="--player-color: #3333ff;">4 Pemain</button>
+                </div>
+                <button class="start-btn" id="startBtn" disabled>MULAI</button>
+            </div>
+            
+            <div class="instructions">
+                <h3>Aturan Permainan:</h3>
+                <ul>
+                    <li>Pilih jumlah pemain (1-4)</li>
+                    <li>Setiap pemain bergiliran mengambil kartu</li>
+                    <li>Kartu berisi angka -10 hingga +10</li>
+                    <li>Pion bergerak sesuai operasi bilangan bulat</li>
+                    <li>Jika berhenti di roket, naik ke posisi lebih tinggi</li>
+                    <li>Jika berhenti di meteor, turun ke posisi lebih rendah</li>
+                    <li>Pemain yang mencapai posisi 50 menang</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Game board -->
+        <div class="game-board" id="gameBoard">
+            <!-- Home button -->
+            <button class="home-btn" id="homeBtn" title="Kembali ke Menu Awal">🏠</button>
+            
+            <div class="board-container" id="boardContainer">
+                <svg class="board-svg" id="boardSvg"></svg>
+            </div>
+            
+            <div class="card-area">
+                <div class="card-label">Kartu Saat Ini</div>
+                <div class="card-value" id="cardValue">?</div>
+                <button class="draw-card-btn" id="drawCardBtn">Ambil Kartu</button>
+                <div class="current-player" id="currentPlayer">Pemain 1</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Game over screen -->
+    <div class="game-over" id="gameOver">
+        <div class="game-over-content">
+            <div class="winner-text" id="winnerText">Pemain 1 Menang!</div>
+            <div>
+                <button class="restart-btn" id="restartBtn">Main Lagi</button>
+                <button class="home-game-over-btn" id="homeGameOverBtn">Menu Awal</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Game variables
+        let numPlayers = 0;
+        let players = [];
+        let currentPlayerIndex = 0;
+        let cards = [];
+        let currentCard = null;
+        let gameStarted = false;
+        let gameOver = false;
+        let isMoving = false; // Untuk mencegah klik saat pion sedang bergerak
+        
+        // Player colors
+        const playerColors = ['#ff3333', '#33ff33', '#ffff33', '#3333ff'];
+        
+        // Board positions
+        const boardPositions = {};
+        const rockets = [];
+        const meteors = [];
+        
+        // Initialize stars
+        function initStars() {
+            const starsContainer = document.getElementById('stars');
+            starsContainer.innerHTML = '';
+            
+            for (let i = 0; i < 200; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                const size = Math.random() * 3 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.opacity = Math.random() * 0.8 + 0.2;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // Generate board positions
+        function generateBoardPositions() {
+            const rows = 11;
+            const cols = 10; // untuk baris selain baris 5
+            const cellSize = 50;
+            const boardContainer = document.getElementById('boardContainer');
+            boardContainer.innerHTML = '<svg class="board-svg" id="boardSvg"></svg>';
+            
+            // Buat array angka: positif (50-1), nol, negatif (-1 hingga -50)
+            const positiveNumbers = [];
+            for (let i = 50; i >= 1; i--) {
+                positiveNumbers.push(i);
+            }
+            const negativeNumbers = [];
+            for (let i = -1; i >= -50; i--) {
+                negativeNumbers.push(i);
+            }
+            const allNumbers = [...positiveNumbers, 0, ...negativeNumbers];
+            
+            let index = 0;
+            
+            // Baris 0-4: positif
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < cols; col++) {
+                    const num = allNumbers[index++];
+                    const x = col * cellSize;
+                    const y = row * cellSize;
+                    boardPositions[num] = { x, y };
+                    
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    if (num === 0) {
+                        cell.classList.add('cell-zero');
+                    } else if (num > 0) {
+                        cell.classList.add('cell-positive');
+                    } else {
+                        cell.classList.add('cell-negative');
+                    }
+                    cell.style.left = `${x}px`;
+                    cell.style.top = `${y}px`;
+                    
+                    const cellNumber = document.createElement('div');
+                    cellNumber.className = 'cell-number';
+                    cellNumber.textContent = num;
+                    cell.appendChild(cellNumber);
+                    
+                    boardContainer.appendChild(cell);
+                }
+            }
+            
+            // Baris 5: nol (hanya satu kotak di tengah)
+            const row5 = 5;
+            // Hitung x agar di tengah papan (lebar papan = cols * cellSize = 500px)
+            const x5 = (cols * cellSize - cellSize) / 2; // (500-50)/2 = 225px
+            const y5 = row5 * cellSize;
+            const numZero = allNumbers[index++];
+            boardPositions[numZero] = { x: x5, y: y5 };
+            
+            const cellZero = document.createElement('div');
+            cellZero.className = 'cell cell-zero';
+            cellZero.style.left = `${x5}px`;
+            cellZero.style.top = `${y5}px`;
+            
+            const cellNumberZero = document.createElement('div');
+            cellNumberZero.className = 'cell-number';
+            cellNumberZero.textContent = numZero;
+            cellZero.appendChild(cellNumberZero);
+            
+            boardContainer.appendChild(cellZero);
+            
+            // Baris 6-10: negatif
+            for (let row = 6; row < 11; row++) {
+                for (let col = 0; col < cols; col++) {
+                    const num = allNumbers[index++];
+                    const x = col * cellSize;
+                    const y = row * cellSize;
+                    boardPositions[num] = { x, y };
+                    
+                    const cell = document.createElement('div');
+                    cell.className = 'cell cell-negative'; // karena negatif
+                    cell.style.left = `${x}px`;
+                    cell.style.top = `${y}px`;
+                    
+                    const cellNumber = document.createElement('div');
+                    cellNumber.className = 'cell-number';
+                    cellNumber.textContent = num;
+                    cell.appendChild(cellNumber);
+                    
+                    boardContainer.appendChild(cell);
+                }
+            }
+            
+            // Generate rockets and meteors
+            generateRocketsAndMeteors();
+        }
+        
+        // Generate rockets and meteors
+        function generateRocketsAndMeteors() {
+            // Clear existing rockets and meteors
+            rockets.length = 0;
+            meteors.length = 0;
+            
+            const boardContainer = document.getElementById('boardContainer');
+            const svg = document.getElementById('boardSvg');
+            svg.innerHTML = ''; // Clear existing lines
+            
+            // Generate rockets - menghubungkan bilangan negatif ke positif
+            const rocketPositions = [
+                { start: -45, end: 30 },
+                { start: -35, end: 20 },
+                { start: -25, end: 10 },
+                { start: -15, end: 5 },
+                { start: -5, end: 15 },
+                { start: 5, end: 25 },
+                { start: 15, end: 35 },
+                { start: 25, end: 45 },
+                { start: 35, end: 50 }
+            ];
+            
+            rocketPositions.forEach(pos => {
+                rockets.push(pos);
+                
+                // Get positions
+                const startPos = boardPositions[pos.start];
+                const endPos = boardPositions[pos.end];
+                
+                // Calculate center positions
+                const startX = startPos.x + 25;
+                const startY = startPos.y + 25;
+                const endX = endPos.x + 25;
+                const endY = endPos.y + 25;
+                
+                // Draw line using SVG
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', startX);
+                line.setAttribute('y1', startY);
+                line.setAttribute('x2', endX);
+                line.setAttribute('y2', endY);
+                line.setAttribute('stroke', '#ff3333');
+                line.setAttribute('stroke-width', '3');
+                svg.appendChild(line);
+                
+                // Create rocket icons
+                const startRocket = document.createElement('div');
+                startRocket.className = 'rocket';
+                startRocket.textContent = '🚀';
+                startRocket.style.left = `${startPos.x + 10}px`;
+                startRocket.style.top = `${startPos.y + 10}px`;
+                boardContainer.appendChild(startRocket);
+                
+                const endRocket = document.createElement('div');
+                endRocket.className = 'rocket';
+                endRocket.textContent = '🚀';
+                endRocket.style.left = `${endPos.x + 10}px`;
+                endRocket.style.top = `${endPos.y + 10}px`;
+                boardContainer.appendChild(endRocket);
+            });
+            
+            // Generate meteors - menghubungkan bilangan positif ke negatif
+            const meteorPositions = [
+                { start: 40, end: -48 },
+                { start: 30, end: -38 },
+                { start: 20, end: -28 },
+                { start: 10, end: -18 },
+                { start: 0, end: -8 },
+                { start: -10, end: 2 },
+                { start: -20, end: 12 },
+                { start: -30, end: 22 },
+                { start: -40, end: 32 }
+            ];
+            
+            meteorPositions.forEach(pos => {
+                meteors.push(pos);
+                
+                // Get positions
+                const startPos = boardPositions[pos.start];
+                const endPos = boardPositions[pos.end];
+                
+                // Calculate center positions
+                const startX = startPos.x + 25;
+                const startY = startPos.y + 25;
+                const endX = endPos.x + 25;
+                const endY = endPos.y + 25;
+                
+                // Draw line using SVG
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', startX);
+                line.setAttribute('y1', startY);
+                line.setAttribute('x2', endX);
+                line.setAttribute('y2', endY);
+                line.setAttribute('stroke', '#aaaaaa');
+                line.setAttribute('stroke-width', '3');
+                svg.appendChild(line);
+                
+                // Create meteor icons
+                const startMeteor = document.createElement('div');
+                startMeteor.className = 'meteor';
+                startMeteor.textContent = '☄️';
+                startMeteor.style.left = `${startPos.x + 10}px`;
+                startMeteor.style.top = `${startPos.y + 10}px`;
+                boardContainer.appendChild(startMeteor);
+                
+                const endMeteor = document.createElement('div');
+                endMeteor.className = 'meteor';
+                endMeteor.textContent = '☄️';
+                endMeteor.style.left = `${endPos.x + 10}px`;
+                endMeteor.style.top = `${endPos.y + 10}px`;
+                boardContainer.appendChild(endMeteor);
+            });
+        }
+        
+        // Generate cards
+        function generateCards() {
+            cards = [];
+            for (let i = -10; i <= 10; i++) {
+                cards.push(i);
+            }
+            shuffleArray(cards);
+        }
+        
+        // Shuffle array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+        
+        // Initialize players
+        function initPlayers() {
+            players = [];
+            const boardContainer = document.getElementById('boardContainer');
+            
+            for (let i = 0; i < numPlayers; i++) {
+                const player = {
+                    id: i,
+                    color: playerColors[i],
+                    position: 0
+                };
+                
+                players.push(player);
+                
+                // Create player element
+                const playerElement = document.createElement('div');
+                playerElement.className = 'player';
+                playerElement.id = `player${i}`;
+                playerElement.style.backgroundColor = player.color;
+                playerElement.textContent = i + 1;
+                
+                const startPos = boardPositions[0];
+                playerElement.style.left = `${startPos.x + 10 + (i * 8)}px`;
+                playerElement.style.top = `${startPos.y + 10}px`;
+                
+                boardContainer.appendChild(playerElement);
+            }
+            
+            currentPlayerIndex = 0;
+            updateCurrentPlayerDisplay();
+        }
+        
+        // Update current player display
+        function updateCurrentPlayerDisplay() {
+            const currentPlayerElement = document.getElementById('currentPlayer');
+            currentPlayerElement.textContent = `Pemain ${currentPlayerIndex + 1}`;
+            currentPlayerElement.style.color = players[currentPlayerIndex].color;
+        }
+        
+        // Draw card
+        function drawCard() {
+            if (gameOver || isMoving) return;
+            
+            // Disable button during movement
+            document.getElementById('drawCardBtn').disabled = true;
+            isMoving = true;
+            
+            // Add moving animation to current player
+            const playerElement = document.getElementById(`player${currentPlayerIndex}`);
+            playerElement.classList.add('moving');
+            
+            // Check if we need to reshuffle the cards
+            if (cards.length === 0) {
+                generateCards();
+            }
+            
+            // Get a random card
+            const randomIndex = Math.floor(Math.random() * cards.length);
+            currentCard = cards[randomIndex];
+            
+            // Remove the card from the deck
+            cards.splice(randomIndex, 1);
+            
+            // Display the card
+            document.getElementById('cardValue').textContent = currentCard;
+            
+            // Move player
+            const player = players[currentPlayerIndex];
+            const newPosition = player.position + currentCard;
+            
+            // Ensure position is within bounds
+            const clampedPosition = Math.max(-50, Math.min(50, newPosition));
+            player.position = clampedPosition;
+            
+            // Update player position on board
+            const boardPos = boardPositions[player.position];
+            playerElement.style.left = `${boardPos.x + 10 + (player.id * 8)}px`;
+            playerElement.style.top = `${boardPos.y + 10}px`;
+            
+            // Check for rockets after movement animation completes
+            setTimeout(() => {
+                playerElement.classList.remove('moving');
+                
+                // Check for rockets
+                let rocketFound = false;
+                for (const rocket of rockets) {
+                    if (player.position === rocket.start) {
+                        rocketFound = true;
+                        player.position = rocket.end;
+                        
+                        // Add moving animation again
+                        playerElement.classList.add('moving');
+                        
+                        // Update player position on board
+                        const boardPos = boardPositions[player.position];
+                        playerElement.style.left = `${boardPos.x + 10 + (player.id * 8)}px`;
+                        playerElement.style.top = `${boardPos.y + 10}px`;
+                        break;
+                    }
+                }
+                
+                // Check for meteors after rocket movement (or after normal movement if no rocket)
+                setTimeout(() => {
+                    playerElement.classList.remove('moving');
+                    
+                    let meteorFound = false;
+                    for (const meteor of meteors) {
+                        if (player.position === meteor.start) {
+                            meteorFound = true;
+                            player.position = meteor.end;
+                            
+                            // Add moving animation again
+                            playerElement.classList.add('moving');
+                            
+                            // Update player position on board
+                            const boardPos = boardPositions[player.position];
+                            playerElement.style.left = `${boardPos.x + 10 + (player.id * 8)}px`;
+                            playerElement.style.top = `${boardPos.y + 10}px`;
+                            break;
+                        }
+                    }
+                    
+                    // Final check after all movements
+                    setTimeout(() => {
+                        playerElement.classList.remove('moving');
+                        
+                        // Check for winner
+                        if (player.position === 50) {
+                            endGame(player);
+                            return;
+                        }
+                        
+                        // Next player's turn
+                        currentPlayerIndex = (currentPlayerIndex + 1) % numPlayers;
+                        updateCurrentPlayerDisplay();
+                        
+                        // Re-enable button
+                        document.getElementById('drawCardBtn').disabled = false;
+                        isMoving = false;
+                    }, meteorFound ? 1500 : 0); // Wait for meteor movement animation if any
+                }, rocketFound ? 1500 : 0); // Wait for rocket movement animation if any
+            }, 1500); // Wait for initial movement animation
+        }
+        
+        // End game
+        function endGame(winner) {
+            gameOver = true;
+            isMoving = false;
+            const winnerText = document.getElementById('winnerText');
+            winnerText.textContent = `Pemain ${winner.id + 1} Menang!`;
+            winnerText.style.color = winner.color;
+            
+            document.getElementById('gameOver').style.display = 'flex';
+        }
+        
+        // Reset game
+        function resetGame() {
+            gameOver = false;
+            gameStarted = false;
+            numPlayers = 0;
+            players = [];
+            currentPlayerIndex = 0;
+            currentCard = null;
+            isMoving = false;
+            
+            // Reset UI
+            document.getElementById('menuScreen').style.display = 'block';
+            document.getElementById('gameBoard').style.display = 'none';
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('cardValue').textContent = '?';
+            
+            // Reset player buttons
+            document.querySelectorAll('.player-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            document.getElementById('startBtn').disabled = true;
+            
+            // Clear board
+            const boardContainer = document.getElementById('boardContainer');
+            boardContainer.innerHTML = '<svg class="board-svg" id="boardSvg"></svg>';
+            
+            // Regenerate board
+            generateBoardPositions();
+        }
+        
+        // Go back to menu
+        function goToMenu() {
+            // Reset game state but don't regenerate board
+            gameOver = false;
+            gameStarted = false;
+            numPlayers = 0;
+            players = [];
+            currentPlayerIndex = 0;
+            currentCard = null;
+            isMoving = false;
+            
+            // Reset UI
+            document.getElementById('menuScreen').style.display = 'block';
+            document.getElementById('gameBoard').style.display = 'none';
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('cardValue').textContent = '?';
+            
+            // Reset player buttons
+            document.querySelectorAll('.player-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            document.getElementById('startBtn').disabled = true;
+        }
+        
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize stars
+            initStars();
+            
+            // Generate board
+            generateBoardPositions();
+            
+            // Player selection buttons
+            document.querySelectorAll('.player-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.player-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    numPlayers = parseInt(btn.dataset.players);
+                    document.getElementById('startBtn').disabled = false;
+                });
+            });
+            
+            // Start button
+            document.getElementById('startBtn').addEventListener('click', () => {
+                if (numPlayers > 0) {
+                    document.getElementById('menuScreen').style.display = 'none';
+                    document.getElementById('gameBoard').style.display = 'block';
+                    
+                    generateCards();
+                    initPlayers();
+                    gameStarted = true;
+                }
+            });
+            
+            // Draw card button
+            document.getElementById('drawCardBtn').addEventListener('click', drawCard);
+            
+            // Home button
+            document.getElementById('homeBtn').addEventListener('click', goToMenu);
+            
+            // Restart button
+            document.getElementById('restartBtn').addEventListener('click', resetGame);
+            
+            // Home button in game over screen
+            document.getElementById('homeGameOverBtn').addEventListener('click', goToMenu);
+        });
+    </script>
+</body>
+</html>
